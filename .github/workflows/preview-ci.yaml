@@ -156,11 +156,11 @@ jobs:
               updatedBody = currentBody.replace(/Preview URL: .*/, `Preview URL: ${url}`)
             } else {
               updatedBody = `${currentBody.trimEnd()}
-                ## Preview Environment
+              ## Preview Environment
 
-                Preview URL: ${url}
+              Preview URL: ${url}
 
-                ${marker}`;
+              ${marker}`;
             }
 
             await github.rest.pulls.update({

@@ -3,9 +3,9 @@ output "bucket_name" {
   value       = module.s3.bucket
 }
 
-output "cloudfront_domain_name" {
-  description = "CloudFront domain for this dev branch."
-  value       = module.cloudfront.domain_name
+output "domain_name" {
+  description = "Domain for this dev branch."
+  value       = "https://workout-${local.branch_slug}.dybev.uk"
 }
 
 output "cloudfront_distribution_id" {
