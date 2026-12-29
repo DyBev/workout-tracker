@@ -44,12 +44,36 @@ in {
 
     scripts.init-preview.exec = ''
         source .env
-        PRNUMBER=$(git rev-parse --abbrev-ref HEAD | grep -oP '(?<=pr-)\d+' || echo "")
-        if [ -z "$PRNUMBER" ]; then
-          echo "Error: Could not extract PR number from branch name. Expected branch format: pr-<number>"
+        BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
+        PR_NUMBER=$(gh pr list | grep '$BRANCH_NAME' | sed 's/^\([0-9]\+\).*/pr-\1/')
+        if [ -z "$PR_NUMBER" ]; then
+          echo "Error: Could not extract PR number. Expected branch format: 'pr-<number>'. Got: '$PR_NUMBER'"
           exit 1
         fi
         cd ./infra/preview
-        tofu init -var 'key=workout-tracker/pr-$PRNUMBER/terraform.tfstate'
+        tofu init -var 'key=workout-tracker/pr-$PR_NUMBER/terraform.tfstate'
+    '';
+
+    scripts.plan-preview.exec = ''
+        source .env
+        cd ./infra/preview
+        BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
+        tofu plan \
+            -var="branch_name=$BRANCH_NAME" \
+            -var="route53_zone_id=$AWS_ROUTE53_ZONE_ID" \
+            -var="domain_certificate_arn=$AWS_CERTIFICATE_ARN" \
+            -var="cognito_user_pool_id=$AWS_USER_POOL_ID" \
+            -var="cognito_user_pool_app_id=$AWS_USER_POOL_APP_ID" \
+            -out="preview-plan.out"
+    '';
+
+    scripts.show-preview.exec = ''
+        cd ./infra/preview
+        tofu show preview-plan.out
+    '';
+
+    scripts.apply-preview.exec = ''
+        cd ./infra/preview
+        tofu apply -auto-approve preview-plan.out
     '';
 }
