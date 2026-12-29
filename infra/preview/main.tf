@@ -82,7 +82,7 @@ import {
 data "aws_caller_identity" "current" {}
 
 locals {
-  branch_slug = replace(lower(var.branch_name), "[^a-z0-9-]", "-")
+  branch_slug = replace(lower(var.branch_name), "/[^a-z0-9-]/", "-")
 
   bucket_name = "${var.project_name}-preview-${var.environment}-${local.branch_slug}"
   table_name = local.bucket_name
