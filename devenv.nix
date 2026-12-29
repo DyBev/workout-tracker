@@ -98,10 +98,20 @@ in {
         echo "✅ Clean complete"
     '';
 
-    scripts.web-deploy-production.exec = ''
+    scripts.web-build.exec = ''
         npm run build:web
+    '';
+
+    scripts.web-deploy-production.exec = ''
+        web-build
         aws s3 sync packages/app/dist/ s3://workout-tracker-production-main
-        aws cloudfront create-invalidation --distribution-id $AWS_CLOUDFRONT_DISTRIBUTION_ID --paths "/*"
+    '';
+
+    scripts.web-deploy-preview.exec = ''
+        web-build
+        BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD | sed 's/[^a-zA-Z0-9]/-/g')
+        BUCKETNAME=s3://workout-tracker-preview-dev-$BRANCH_NAME
+        aws s3 sync packages/app/dist/ $BUCKETNAME
     '';
 
     scripts.build-lambda.exec = ''
