@@ -152,8 +152,6 @@ in {
     '';
 
     scripts.build-all-lambdas.exec = ''
-        CMD_DIR="./functions"
-        BUILD_DIR="./build"
         FUNCTIONS=$(list-functions)
         FAILED_FUNCTIONS=""
         PASSED_FUNCTIONS=""
@@ -169,7 +167,6 @@ in {
           ) &
         done
 
-        # Wait for all background jobs to complete
         EXIT_CODE=0
         for job in $(jobs -p); do
           wait $job || EXIT_CODE=1
