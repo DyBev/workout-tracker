@@ -115,6 +115,7 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
       return;
     }
 
+    hideCompleteDialog();
     setIsCompleting(true);
     try {
       await completeWorkout();
@@ -127,7 +128,6 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
         message: 'Failed to save workout. Please try again.',
       });
       setIsCompleting(false);
-      hideCompleteDialog();
     }
   }, [workout, completeWorkout, navigation]);
 
