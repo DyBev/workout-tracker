@@ -119,7 +119,7 @@ jobs:
         id: outputs
         working-directory: ${{ env.TOFU_DIR }}
         run: |
-          echo "cloudfront_domain=$(tofu output -raw cloudfront_domain_name)" >> "$GITHUB_OUTPUT"
+          echo "domain=$(tofu output -raw domain_name)" >> "$GITHUB_OUTPUT"
           echo "bucket_name=$(tofu output -raw bucket_name)" >> "$GITHUB_OUTPUT"
 
       - name: Sync app to preview S3
@@ -135,7 +135,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const url = `https://${{ steps.outputs.outputs.cloudfront_domain }}`;
+            const url = `https://${{ steps.outputs.outputs.domain }}`;
             const marker = '<!-- preview-url-added -->';
 
             const { data: pr } = await github.rest.pulls.get({
@@ -156,11 +156,11 @@ jobs:
               updatedBody = currentBody.replace(/Preview URL: .*/, `Preview URL: ${url}`)
             } else {
               updatedBody = `${currentBody.trimEnd()}
-              ## Preview Environment
+            ## Preview Environment
 
-              Preview URL: ${url}
+            Preview URL: ${url}
 
-              ${marker}`;
+            ${marker}`;
             }
 
             await github.rest.pulls.update({
