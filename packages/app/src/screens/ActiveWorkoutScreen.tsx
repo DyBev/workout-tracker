@@ -47,6 +47,7 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
   const insets = useSafeAreaInsets();
   const [isCompleting, setIsCompleting] = useState(false);
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
+  const [showCompleteDialog, setShowCompleteDialog] = useState(false);
   const [errorDialog, setErrorDialog] = useState<{ title: string; message: string } | null>(null);
   const [showErrorDialog, setShowErrorDialog] = useState<boolean>(false);
 
@@ -55,34 +56,65 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
 
   const workout = state.activeWorkout;
 
-  const handleComplete = useCallback(async () => {
+  const showErrorDialogue = useCallback((errorObject: {
+      title: string,
+      message: string,
+  }) => {
+      setErrorDialog(errorObject);
+      setShowErrorDialog(true);
+  }, [setShowErrorDialog, setErrorDialog])
+
+  const hideCompleteDialog = useCallback(() => {
+      setShowCompleteDialog(false);
+  }, [setShowCompleteDialog]);
+
+  const validateWorkoutAndShowCompleteDialogue = useCallback(() => {
     if (!workout || workout.exercises.length === 0) {
-      setErrorDialog({
-        title: 'No exercises',
-        message: 'Add at least one exercise before finishing.',
+      showErrorDialogue({
+          title: 'No exercises',
+          message: 'Add at least one exercise before finishing.',
       });
-      setShowErrorDialog(true);
       return;
     }
+
     if (workout.bodyWeight > 1000) {
-      setErrorDialog({
-        title: 'Invalid body weight',
-        message: 'Body weight must be 1000 kg or less.',
+      showErrorDialogue({
+          title: 'Invalid body weight',
+          message: 'Body weight must be 1000 kg or less.',
       });
-      setShowErrorDialog(true);
       return;
     }
+
     const invalidExercise = workout.exercises.find(
       (ex) => !ex.sets.some((s) => (s.reps ?? 0) > 0 && s.weight !== 0),
     );
+
     if (invalidExercise) {
-      setErrorDialog({
-        title: 'Invalid exercise',
-        message: `"${invalidExercise.name}" needs at least one set with reps greater than 0 and a weight entered.`,
+      showErrorDialogue({
+          title: 'Invalid exercise',
+          message: `"${invalidExercise.name}" needs at least one set with reps greater than 0 and a weight entered.`,
       });
-      setShowErrorDialog(true);
       return;
     }
+
+    setShowCompleteDialog(true);
+  }, [
+      completeWorkout,
+      navigation,
+      showCompleteDialog,
+      workout,
+  ]);
+
+  const handleComplete = useCallback(async () => {
+    if (!workout || workout.exercises.length === 0) {
+      showErrorDialogue({
+          title: 'No exercises',
+          message: 'Add at least one exercise before finishing.',
+      });
+      hideCompleteDialog();
+      return;
+    }
+
     setIsCompleting(true);
     try {
       await completeWorkout();
@@ -90,11 +122,12 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
         workoutId: workout.workoutId,
       });
     } catch {
-      setErrorDialog({
+      showErrorDialogue({
         title: 'Error',
         message: 'Failed to save workout. Please try again.',
       });
       setIsCompleting(false);
+      hideCompleteDialog();
     }
   }, [workout, completeWorkout, navigation]);
 
@@ -236,7 +269,7 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
               onEditExercise={(savedEx) =>
                 handleEditExercise(exercise.exerciseId, savedEx)
               }
-              onUpdateNote={(id, note) => updateExerciseNote(id, note)}
+              onUpdateNote={updateExerciseNote}
             />
           );
         })}
@@ -250,7 +283,7 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
         <Button
           title="Finish Workout"
           variant="primary"
-          onPress={handleComplete}
+          onPress={validateWorkoutAndShowCompleteDialogue}
           loading={isCompleting}
           containerStyle={styles.finishButton}
         />
@@ -267,8 +300,17 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
         onCancel={handleCancelDiscard}
       />
 
-      {showErrorDialog && <ErrorDialog
-        visible={errorDialog !== null}
+      <ConfirmationDialog
+        visible={showCompleteDialog}
+        title="Complete workout?"
+        confirmLabel="Complete"
+        cancelLabel="Cancel"
+        onConfirm={handleComplete}
+        onCancel={hideCompleteDialog}
+      />
+
+      <ErrorDialog
+        visible={showErrorDialog && errorDialog !== null}
         title={errorDialog?.title ?? ''}
         message={errorDialog?.message ?? ''}
         onDismiss={() => {
@@ -276,7 +318,6 @@ export function ActiveWorkoutScreen({ navigation }: ActiveWorkoutScreenProps) {
           setErrorDialog(null)
         }}
       />
-      }
 
       {editorExercise && (
         <ExerciseEditorModal

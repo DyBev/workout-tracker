@@ -6,7 +6,7 @@ import { colors } from '../constants/colors';
 export interface ConfirmationDialogProps {
   visible: boolean;
   title: string;
-  message: string;
+  message?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
@@ -39,7 +39,7 @@ export function ConfirmationDialog({
           accessibilityLabel={title}
         >
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
+          {message && <Text style={styles.message}>{message}</Text>}
           <View style={styles.actions}>
             <Button
               title={cancelLabel}
