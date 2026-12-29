@@ -25,6 +25,7 @@ in {
 
     enterShell = ''
         git --version
+        go version
         go mod tidy
         bun install
         tofu --version
@@ -40,4 +41,15 @@ in {
         web-client.exec = "npm run web";
         web-server.exec = "go run ./packages/server/main.go";
     };
+
+    scripts.init-preview.exec = ''
+        source .env
+        PRNUMBER=$(git rev-parse --abbrev-ref HEAD | grep -oP '(?<=pr-)\d+' || echo "")
+        if [ -z "$PRNUMBER" ]; then
+          echo "Error: Could not extract PR number from branch name. Expected branch format: pr-<number>"
+          exit 1
+        fi
+        cd ./infra/preview
+        tofu init -var 'key=workout-tracker/pr-$PRNUMBER/terraform.tfstate'
+    '';
 }
