@@ -5,7 +5,7 @@ output "bucket_name" {
 
 output "domain_name" {
   description = "Domain for this dev branch."
-  value       = "https://workout-${local.branch_slug}.dybev.uk"
+  value       = local.use_domain ? "workout-${local.branch_slug}.dybev.uk" : ""
 }
 
 output "cloudfront_distribution_id" {
