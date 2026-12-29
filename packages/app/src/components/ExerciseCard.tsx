@@ -23,7 +23,7 @@ interface ExerciseCardProps {
   onRemoveExercise: (exerciseId: string) => void;
   onSaveExercise: (name: string) => void;
   onEditExercise: (savedExercise: SavedExercise) => void;
-  onUpdateNote: (exerciseId: string, note: string | null) => void;
+  onUpdateNote: (exerciseId: string, note: string) => void;
 }
 
 export function ExerciseCard({
@@ -47,7 +47,10 @@ export function ExerciseCard({
 
   useEffect(() => {
     setNoteText(exercise.note ?? '');
-  }, [exercise.note]);
+    if (noteText && !showNoteInput) {
+        setShowNoteInput(true);
+    }
+  }, [exercise.note, showNoteInput]);
 
   const handleAddSet = useCallback(() => {
     onAddSet(exercise.exerciseId);
@@ -176,7 +179,7 @@ export function ExerciseCard({
           value={noteText}
           onChangeText={(t) => {
             setNoteText(t);
-            onUpdateNote(exercise.exerciseId, t === '' ? null : t);
+            onUpdateNote(exercise.exerciseId, t);
           }}
           placeholder="Add a note..."
           placeholderTextColor={colors.primary.grey}
@@ -186,7 +189,7 @@ export function ExerciseCard({
             if (!trimmed) {
               setNoteText('');
               setShowNoteInput(false);
-              onUpdateNote(exercise.exerciseId, null);
+              onUpdateNote(exercise.exerciseId, "");
               return;
             }
             onUpdateNote(exercise.exerciseId, trimmed);
