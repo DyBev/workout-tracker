@@ -8,7 +8,8 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
-	"dybev.uk/workout-tracker/functions/exercises-archive/handler"
+
+	"dybev.uk/workout-tracker/packages/server/functions/update-body-weight/handler"
 )
 
 func main() {

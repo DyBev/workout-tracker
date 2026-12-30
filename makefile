@@ -1,5 +1,5 @@
 CGO_ENABLED := 0
-CMD_DIR := ./functions
+CMD_DIR := ./packages/server/functions
 BUILD_DIR := ./build
 GOOS := linux
 GOARCH := arm64
@@ -28,7 +28,7 @@ web-deploy:
 .PHONY: $(shell find $(CMD_DIR) -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
 $(shell find $(CMD_DIR) -mindepth 1 -maxdepth 1 -type d -exec basename {} \;):
 	@FUNCTION=$@ \
-	&& CGO_ENABLED=0 go test ./functions/$$FUNCTION/handler -coverprofile=coverage.out \
+	&& CGO_ENABLED=0 go test ./packages/server/functions/$$FUNCTION/handler -coverprofile=coverage.out \
 	&& COVERAGE=$$(go tool cover -func=coverage.out | grep "total" | awk '{print $$3}' | tr -d '%') \
 	&& if [ "$${COVERAGE%.*}" -lt 99 ]; then \
 		echo "Coverage is $${COVERAGE}% — expected above 99%"; \
