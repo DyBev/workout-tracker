@@ -1,6 +1,6 @@
 # Saved Exercises - Lambda API Endpoints
 
-Specification for 3 Lambda functions that provide the backend API for the saved exercises feature. All functions live under `functions/` and follow the same patterns as `save-workout` and `read-workout`.
+Specification for 3 Lambda functions that provide the backend API for the saved exercises feature. All functions live under `packages/server/functions/` and follow the same patterns as `save-workout` and `read-workout`.
 
 ## Shared Conventions
 
@@ -9,7 +9,7 @@ Specification for 3 Lambda functions that provide the backend API for the saved 
 - **Auth:** JWT authorizer via API Gateway. Extract `sub` from `req.RequestContext.Authorizer["jwt"]["claims"]["sub"]`
 - **Region:** `eu-west-2` (hardcoded in `config.LoadDefaultConfig`)
 - **Response helpers:** Each function defines its own `response()` and `errorBody()` (duplicated per function, same as existing pattern)
-- **Build:** `make <function-name>` — the makefile auto-discovers directories under `functions/`
+- **Build:** `make <function-name>` — the makefile auto-discovers directories under `packages/server/functions/`
 - **Go module:** Root `go.mod` at `dybev.uk/workout-tracker`, shared by all functions
 
 ## DynamoDB Item Schema (SavedExercise)
@@ -50,7 +50,7 @@ type SavedExercise struct {
 
 ## 1. exercises-read (GET)
 
-**Path:** `functions/exercises-read/`
+**Path:** `packages/server/functions/exercises-read/`
 **Files:** `main.go`, `types.go`, `handler.go`, `handler_test.go`
 **HTTP Method:** GET
 **API Route:** `/exercises/read`
@@ -109,7 +109,7 @@ type DynamoQuerier interface {
 
 ## 2. exercises-save (POST)
 
-**Path:** `functions/exercises-save/`
+**Path:** `packages/server/functions/exercises-save/`
 **Files:** `main.go`, `types.go`, `handler.go`, `handler_test.go`
 **HTTP Method:** POST
 **API Route:** `/exercises/save`
@@ -194,7 +194,7 @@ type SaveResult struct {
 
 ## 3. exercises-archive (PATCH)
 
-**Path:** `functions/exercises-archive/`
+**Path:** `packages/server/functions/exercises-archive/`
 **Files:** `main.go`, `types.go`, `handler.go`, `handler_test.go`
 **HTTP Method:** PATCH
 **API Route:** `/exercises/archive`

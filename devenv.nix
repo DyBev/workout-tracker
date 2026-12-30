@@ -77,12 +77,12 @@ in {
         tofu apply -auto-approve preview-plan.out
     '';
 
-    scripts.test.exec = ''
+    scripts.test-app.exec = ''
         CGO_ENABLED=0 go test ./...
     '';
 
     scripts.list-functions.exec = ''
-        find "./functions" -mindepth 1 -maxdepth 1 -type d | while read dir; do
+        find "./packages/server/functions" -mindepth 1 -maxdepth 1 -type d | while read dir; do
           if [ -d "$dir/handler" ]; then
             basename "$dir"
           fi
@@ -122,7 +122,7 @@ in {
           exit 1
         fi
 
-        CMD_DIR="./functions"
+        CMD_DIR="./packages/server/functions"
         BUILD_DIR="./build"
         TEST_DIR="./test"
         mkdir -p "$TEST_DIR"
